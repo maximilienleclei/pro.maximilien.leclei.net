@@ -1,0 +1,154 @@
+# Codeberg-hosted Forgejo Actions workflow for PDF generation and Pages deployment.
+name: generate-and-deploy
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - cv.html
+      - generate-pdf.js
+      - index.html
+      - styles.css
+      - photo.jpg
+      - CNAME
+      - .forgejo/workflows/generate-and-deploy.yml
+  workflow_dispatch:
+
+concurrency:
+  group: generate-and-deploy
+  cancel-in-progress: true
+
+jobs:
+  generate-and-deploy:
+    runs-on: codeberg-small
+    container:
+      image: node:20-bookworm
+    steps:
+      - name: Check out repository
+        uses: https://data.forgejo.org/actions/checkout@v6
+
+      - name: Install Chromium dependencies and Puppeteer
+        run: |
+          apt-get update
+          apt-get install -y \
+            ca-certificates \
+            fonts-liberation \
+            libasound2 \
+            libatk-bridge2.0-0 \
+            libatk1.0-0 \
+            libc6 \
+            libcairo2 \
+            libcups2 \
+            libdbus-1-3 \
+            libexpat1 \
+            libfontconfig1 \
+            libgbm1 \
+            libgcc-s1 \
+            libglib2.0-0 \
+            libgtk-3-0 \
+            libnspr4 \
+            libnss3 \
+            libpango-1.0-0 \
+            libpangocairo-1.0-0 \
+            libstdc++6 \
+            libx11-6 \
+            libx11-xcb1 \
+            libxcb1 \
+            libxcomposite1 \
+            libxcursor1 \
+            libxdamage1 \
+            libxext6 \
+            libxfixes3 \
+            libxi6 \
+            libxrandr2 \
+            libxrender1 \
+            libxss1 \
+            libxtst6 \
+            lsb-release \
+            wget \
+            xdg-utils
+          npm install puppeteer
+
+      - name: Generate PDF from HTML
+        run: |
+          node -e "
+          const puppeteer = require('puppeteer');
+          const path = require('path');
+          const fs = require('fs');
+
+          (async () => {
+            const browser = await puppeteer.launch({
+              headless: 'new',
+              args: ['--no-sandbox', '--disable-setuid-sandbox']
+            });
+
+            const page = await browser.newPage();
+            const htmlPath = path.join(process.cwd(), 'cv.html');
+            const html = fs.readFileSync(htmlPath, 'utf8');
+
+            await page.setContent(html, {
+              waitUntil: 'networkidle0'
+            });
+
+            await page.pdf({
+              path: 'cv.pdf',
+              format: 'Letter',
+              printBackground: true,
+              margin: {
+                top: '8mm',
+                right: '15mm',
+                bottom: '8mm',
+                left: '15mm'
+              }
+            });
+
+            await browser.close();
+            console.log('PDF generated successfully!');
+          })();
+          "
+
+      - name: Commit generated PDF
+        env:
+          FORGEJO_TOKEN: ${{ forge.token }}
+        run: |
+          if git diff --quiet -- cv.pdf; then
+            exit 0
+          fi
+
+          git fetch origin main
+          if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ] \
+            && git cat-file -e origin/main:cv.pdf 2>/dev/null \
+            && git diff --quiet HEAD origin/main -- cv.html; then
+            echo "Another run already generated the PDF for this CV source."
+            exit 0
+          fi
+
+          git config user.name "Forgejo Actions"
+          git config user.email "forgejo-actions@codeberg.org"
+          git add cv.pdf
+          git commit -m "Auto-generate CV PDF [skip ci]"
+          if ! git push "https://x-access-token:${FORGEJO_TOKEN}@codeberg.org/maximilienleclei/pro.maximilien.leclei.net.git" HEAD:main; then
+            git fetch origin main
+            if [ "$(git rev-parse HEAD^1)" != "$(git rev-parse origin/main)" ] \
+              && git cat-file -e origin/main:cv.pdf 2>/dev/null \
+              && git diff --quiet HEAD^1 origin/main -- cv.html; then
+              echo "Another run won the generated-PDF push race."
+              exit 0
+            fi
+            exit 1
+          fi
+
+      - name: Prepare Pages output
+        run: |
+          rm -rf _site
+          mkdir -p _site
+          cp CNAME cv.html cv.pdf index.html photo.jpg styles.css _site/
+
+      - name: Deploy to Codeberg Pages
+        uses: https://codeberg.org/git-pages/action@v2
+        with:
+          site: https://pro.maximilien.leclei.net/
+          server: codeberg.page
+          token: ${{ forge.token }}
+          source: _site/
