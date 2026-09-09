@@ -27,8 +27,22 @@ jobs:
     steps:
       - name: Check out repository
         uses: https://data.forgejo.org/actions/checkout@v6
+        with:
+          fetch-depth: 2
+
+      - name: Check whether CV PDF needs generation
+        id: cv_changes
+        run: |
+          event_name="${GITHUB_EVENT_NAME:-${FORGEJO_EVENT_NAME:-}}"
+          if [ "$event_name" = "workflow_dispatch" ] \
+            || git diff-tree --no-commit-id --name-only -r --root HEAD | grep -Eq '^(cv\.html|generate-pdf\.js)$'; then
+            echo "generate=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "generate=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Install Chromium dependencies and Puppeteer
+        if: steps.cv_changes.outputs.generate == 'true'
         run: |
           apt-get update
           apt-get install -y \
@@ -71,6 +85,7 @@ jobs:
           npm install puppeteer
 
       - name: Generate PDF from HTML
+        if: steps.cv_changes.outputs.generate == 'true'
         run: |
           node -e "
           const puppeteer = require('puppeteer');
@@ -109,6 +124,7 @@ jobs:
           "
 
       - name: Commit generated PDF
+        if: steps.cv_changes.outputs.generate == 'true'
         env:
           FORGEJO_TOKEN: ${{ forge.token }}
         run: |

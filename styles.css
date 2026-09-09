@@ -109,8 +109,7 @@ main {
   align-items: flex-start;
 }
 
-.pdf-viewer,
-.cv-mobile-viewer {
+.pdf-viewer {
   width: min(100%, 816px);
   max-width: 816px;
   min-height: 0;
@@ -123,9 +122,23 @@ main {
   height: min(1056px, calc(100vw * 1.2941176471));
 }
 
-.cv-mobile-viewer {
+.cv-mobile-wrapper {
   display: none;
+  position: relative;
+  overflow: hidden;
   background-color: #ffffff;
+}
+
+.cv-mobile-viewer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 850px;
+  height: 1056px;
+  border: none;
+  display: block;
+  background-color: #ffffff;
+  transform-origin: top left;
 }
 
 /* Responsive design */
@@ -158,11 +171,11 @@ main {
     display: none;
   }
 
-  .cv-mobile-viewer {
+  .cv-mobile-wrapper {
     display: block;
-    width: 100%;
-    max-width: none;
-    min-height: 100vh;
+    width: calc(100% - 24px);
+    margin: 0 auto;
+    padding: 0 10px;
   }
 
 }
