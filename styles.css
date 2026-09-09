@@ -128,16 +128,6 @@ main {
   background-color: #ffffff;
 }
 
-.pdf-fallback {
-  color: #ffffff;
-  padding: 20px;
-  text-align: center;
-}
-
-.pdf-fallback a {
-  color: #ffffff;
-}
-
 /* Responsive design */
 @media (max-width: 768px) {
   header {
