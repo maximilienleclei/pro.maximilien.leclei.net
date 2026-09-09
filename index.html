@@ -29,8 +29,28 @@
 
     <main>
         <div class="pdf-container">
-            <embed src="cv.pdf#toolbar=0&navpanes=0&scrollbar=0&view=FitH" type="application/pdf" title="Curriculum Vitae">
+            <object class="pdf-viewer" data="cv.pdf#toolbar=0&navpanes=0&scrollbar=0&view=FitH" type="application/pdf" title="Curriculum Vitae">
+                <p class="pdf-fallback">Your browser cannot display the CV inline. <a href="cv.pdf">Open the PDF</a>.</p>
+            </object>
+            <iframe class="cv-mobile-viewer" src="cv.html" title="Curriculum Vitae"></iframe>
         </div>
     </main>
+    <script>
+        const mobileCv = document.querySelector('.cv-mobile-viewer');
+
+        const resizeMobileCv = () => {
+            if (getComputedStyle(mobileCv).display === 'none') return;
+
+            const frameDocument = mobileCv.contentDocument;
+            if (!frameDocument) return;
+
+            const documentHeight = frameDocument.documentElement.scrollHeight;
+            const bodyHeight = frameDocument.body ? frameDocument.body.scrollHeight : 0;
+            mobileCv.style.height = `${Math.max(documentHeight, bodyHeight)}px`;
+        };
+
+        mobileCv.addEventListener('load', resizeMobileCv);
+        window.addEventListener('resize', resizeMobileCv);
+    </script>
 </body>
 </html>

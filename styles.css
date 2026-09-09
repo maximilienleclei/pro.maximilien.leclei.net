@@ -109,14 +109,33 @@ main {
   align-items: flex-start;
 }
 
-.pdf-container embed {
+.pdf-viewer,
+.cv-mobile-viewer {
   width: min(100%, 816px);
   max-width: 816px;
-  height: min(1056px, calc(100vw * 1.2941176471));
   min-height: 0;
   border: none;
   display: block;
   background-color: #000000;
+}
+
+.pdf-viewer {
+  height: min(1056px, calc(100vw * 1.2941176471));
+}
+
+.cv-mobile-viewer {
+  display: none;
+  background-color: #ffffff;
+}
+
+.pdf-fallback {
+  color: #ffffff;
+  padding: 20px;
+  text-align: center;
+}
+
+.pdf-fallback a {
+  color: #ffffff;
 }
 
 /* Responsive design */
@@ -143,6 +162,17 @@ main {
     width: 40px;
     height: 40px;
     padding: 10px;
+  }
+
+  .pdf-viewer {
+    display: none;
+  }
+
+  .cv-mobile-viewer {
+    display: block;
+    width: 100%;
+    max-width: none;
+    min-height: 100vh;
   }
 
 }
