@@ -29,42 +29,38 @@
 
     <main>
         <div class="pdf-container">
-            <object class="pdf-viewer" data="cv.pdf#toolbar=0&navpanes=0&scrollbar=0&view=FitH" type="application/pdf" title="Curriculum Vitae">
-            </object>
-            <div class="cv-mobile-wrapper">
-                <iframe class="cv-mobile-viewer" src="cv.html" title="Curriculum Vitae" scrolling="no"></iframe>
+            <div class="cv-html-wrapper">
+                <iframe class="cv-html-viewer" src="cv.html" title="Curriculum Vitae" scrolling="no"></iframe>
             </div>
         </div>
     </main>
     <script>
-        const mobileCvWidth = 850;
-        const mobileCvPadding = 10;
-        const mobileCvWrapper = document.querySelector('.cv-mobile-wrapper');
-        const mobileCv = document.querySelector('.cv-mobile-viewer');
+        const cvWidth = 850;
+        const cvPadding = 10;
+        const cvWrapper = document.querySelector('.cv-html-wrapper');
+        const cvFrame = document.querySelector('.cv-html-viewer');
 
-        const resizeMobileCv = () => {
-            if (getComputedStyle(mobileCvWrapper).display === 'none') return;
-
-            const frameDocument = mobileCv.contentDocument;
+        const resizeCv = () => {
+            const frameDocument = cvFrame.contentDocument;
             if (!frameDocument) return;
 
             const frameBody = frameDocument.body;
             const contentHeight = frameBody
                 ? Math.max(frameBody.scrollHeight, frameBody.getBoundingClientRect().height)
                 : frameDocument.documentElement.scrollHeight;
-            const availableWidth = Math.max(0, mobileCvWrapper.clientWidth - mobileCvPadding * 2);
-            const scale = Math.min(1, availableWidth / mobileCvWidth);
-            const scaledWidth = mobileCvWidth * scale;
+            const availableWidth = Math.max(0, cvWrapper.clientWidth - cvPadding * 2);
+            const scale = Math.min(1, availableWidth / cvWidth);
+            const scaledWidth = cvWidth * scale;
 
-            mobileCv.style.height = `${contentHeight}px`;
-            mobileCv.style.top = `${mobileCvPadding}px`;
-            mobileCv.style.left = `${(mobileCvWrapper.clientWidth - scaledWidth) / 2}px`;
-            mobileCv.style.transform = `scale(${scale})`;
-            mobileCvWrapper.style.height = `${contentHeight * scale + mobileCvPadding * 2}px`;
+            cvFrame.style.height = `${contentHeight}px`;
+            cvFrame.style.top = `${cvPadding}px`;
+            cvFrame.style.left = `${(cvWrapper.clientWidth - scaledWidth) / 2}px`;
+            cvFrame.style.transform = `scale(${scale})`;
+            cvWrapper.style.height = `${contentHeight * scale + cvPadding * 2}px`;
         };
 
-        mobileCv.addEventListener('load', resizeMobileCv);
-        window.addEventListener('resize', resizeMobileCv);
+        cvFrame.addEventListener('load', resizeCv);
+        window.addEventListener('resize', resizeCv);
     </script>
 </body>
 </html>

@@ -109,27 +109,17 @@ main {
   align-items: flex-start;
 }
 
-.pdf-viewer {
-  width: min(100%, 816px);
-  max-width: 816px;
-  min-height: 0;
-  border: none;
+.cv-html-wrapper {
   display: block;
-  background-color: #000000;
-}
-
-.pdf-viewer {
-  height: min(1056px, calc(100vw * 1.2941176471));
-}
-
-.cv-mobile-wrapper {
-  display: none;
   position: relative;
   overflow: hidden;
+  width: min(calc(100% - 24px), 870px);
+  margin: 0 auto;
+  padding: 10px;
   background-color: #ffffff;
 }
 
-.cv-mobile-viewer {
+.cv-html-viewer {
   position: absolute;
   top: 0;
   left: 0;
@@ -164,17 +154,6 @@ main {
   .social-link svg {
     width: 40px;
     height: 40px;
-    padding: 10px;
-  }
-
-  .pdf-viewer {
-    display: none;
-  }
-
-  .cv-mobile-wrapper {
-    display: block;
-    width: calc(100% - 24px);
-    margin: 0 auto;
     padding: 10px;
   }
 
