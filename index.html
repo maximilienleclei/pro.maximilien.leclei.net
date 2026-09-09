@@ -38,6 +38,7 @@
     </main>
     <script>
         const mobileCvWidth = 850;
+        const mobileCvPadding = 10;
         const mobileCvWrapper = document.querySelector('.cv-mobile-wrapper');
         const mobileCv = document.querySelector('.cv-mobile-viewer');
 
@@ -51,14 +52,15 @@
             const contentHeight = frameBody
                 ? Math.max(frameBody.scrollHeight, frameBody.getBoundingClientRect().height)
                 : frameDocument.documentElement.scrollHeight;
-            const availableWidth = Math.max(0, mobileCvWrapper.clientWidth - 20);
+            const availableWidth = Math.max(0, mobileCvWrapper.clientWidth - mobileCvPadding * 2);
             const scale = Math.min(1, availableWidth / mobileCvWidth);
             const scaledWidth = mobileCvWidth * scale;
 
             mobileCv.style.height = `${contentHeight}px`;
+            mobileCv.style.top = `${mobileCvPadding}px`;
             mobileCv.style.left = `${(mobileCvWrapper.clientWidth - scaledWidth) / 2}px`;
             mobileCv.style.transform = `scale(${scale})`;
-            mobileCvWrapper.style.height = `${contentHeight * scale}px`;
+            mobileCvWrapper.style.height = `${contentHeight * scale + mobileCvPadding * 2}px`;
         };
 
         mobileCv.addEventListener('load', resizeMobileCv);

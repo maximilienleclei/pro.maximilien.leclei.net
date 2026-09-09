@@ -175,7 +175,7 @@ main {
     display: block;
     width: calc(100% - 24px);
     margin: 0 auto;
-    padding: 0 10px;
+    padding: 10px;
   }
 
 }
